@@ -1,0 +1,507 @@
+<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f3e9">
+  <title>Gutamålet utmanar · Blarrmasjin</title>
+  <style>
+:root {
+  --ink:#143e37;
+  --line:#d5dbd2;
+  --pine:#14584c;
+  --cream:#f6f3e9;
+  --right:#145b41;
+  --wrong:#98361c;
+  color:var(--ink);
+  background:var(--cream);
+  font:17px/1.45 system-ui,sans-serif;
+}
+* {box-sizing:border-box}
+[hidden] {display:none!important}
+body {width:min(680px, calc(100% - 32px));margin:0 auto}
+a {color:inherit;text-underline-offset:3px}
+button,select {font:inherit;color:inherit;cursor:pointer}
+button {
+  background:white;border:1.5px solid var(--line);border-radius:12px;
+  min-height:50px;padding:12px 18px;font-weight:650;width:100%;
+}
+button:disabled {cursor:default;opacity:1}
+button:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible {outline:3px solid #aa631b;outline-offset:3px}
+[tabindex="-1"]:focus {outline:none}
+@media (hover:hover) {
+  button:enabled:hover {border-color:var(--pine);background:#f0f7f3}
+  button.primary:hover {background:#0d433a}
+}
+header,.line,#choose,#back {display:flex;align-items:center;justify-content:space-between}
+header {margin:20px auto 16px;font-size:.88rem}
+#back {font:700 1.24rem Georgia,serif;text-decoration:none;gap:8px}
+#back:hover {text-decoration:underline}
+#choose {width:auto;gap:8px;min-height:44px;background:transparent;padding:7px 14px;border:1px solid #aebfb4;border-radius:30px}
+#choose svg {width:19px}
+#choose:hover {background:white}
+main,dialog {background:#fffefa;border:1px solid #dedfd3;border-radius:22px;box-shadow:0 12px 36px #35422e0b}
+.coast {position:relative;isolation:isolate;overflow:hidden;border-radius:21px 21px 0 0;background:#cbe1df}
+.coast svg {display:block;width:100%;position:absolute;inset:0;height:100%;z-index:-1}
+h1,h2 {font:500 2rem/1.08 Georgia,serif;margin:0;text-wrap:balance}
+h1 {font-size:clamp(2rem,7.5vw,3.35rem);line-height:.95;letter-spacing:-.043em;padding:4.7% 0 6.3% 7%}
+h1 em {font-weight:400}
+section {padding:24px 7% 32px}
+.line {font-size:.92rem}
+#score {font-weight:650;color:var(--pine)}
+progress {display:block;appearance:none;width:100%;height:7px;border:0;border-radius:10px;overflow:hidden;margin:11px 0 0;color:var(--pine);background:#e2ebe4}
+progress::-webkit-progress-bar {background:#e2ebe4}
+progress::-webkit-progress-value {background:var(--pine)}
+progress::-moz-progress-bar {background:var(--pine)}
+.center {text-align:center}
+#topic {font-size:.72rem;text-transform:uppercase;letter-spacing:.13em;font-weight:750;color:#82542d;margin:26px 0 9px}
+#prompt {display:block;font:400 1rem/1.35 system-ui,sans-serif;color:#465b54}
+#prompt:empty {display:none}
+#clue {display:block;overflow-wrap:anywhere;letter-spacing:-.025em;font-size:clamp(2.4rem,7.7vw,3.1rem);margin:7px 0 23px}
+#clue.long {font-size:clamp(1.35rem,4.6vw,1.8rem);line-height:1.19}
+#options {display:grid;gap:10px}
+#options button {display:flex;align-items:center;overflow-wrap:anywhere;text-align:left;gap:16px;box-shadow:0 2px 0 #3142330b;line-height:1.3}
+.letter {background:#f3f2e9;border-radius:50%;min-width:32px;height:32px;display:grid;place-items:center;font-size:.86rem}
+.mark {flex-shrink:0;margin-left:auto;font-size:.84rem;font-weight:bold}
+#options .correct {border-color:#378761;background:#e6f4ea;color:var(--right)}
+#options .wrong {border-color:#b24b33;background:#fdf0e9;color:var(--wrong)}
+.correct .letter {background:var(--right);color:white}
+.wrong .letter {background:var(--wrong);color:white}
+#feedback {text-align:center;font-size:.96rem;line-height:1.4;overflow-wrap:anywhere}
+#feedback:not(:empty) {margin-top:19px}
+#feedback strong,li strong {color:var(--right)}
+#feedback .miss,li .miss {color:var(--wrong)}
+.primary {color:white;background:var(--pine);border-color:var(--pine);margin-top:17px}
+#total {margin:9px 0;font-size:clamp(2rem,8vw,3rem)}
+#percent {margin:0 0 18px}
+.rating {background:#f4efe1;border-radius:14px;padding:18px 16px;margin:0 0 4px}
+#level {display:block;color:#80502c;font-size:.77rem;letter-spacing:.11em;text-transform:uppercase}
+#comment {margin:7px auto 0;max-width:30ch;font:500 clamp(1.3rem,5vw,1.65rem)/1.2 Georgia,serif;text-wrap:balance}
+#again,dialog button+button {margin-top:10px}
+details {margin-top:20px;text-align:left}
+summary {font-weight:650;cursor:pointer;padding:9px 0}
+ol {padding-left:1.7em;margin:0;font-size:.94rem}
+li {padding:12px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+li span {display:block}
+footer {padding:21px 4px 28px;color:#51655b;text-align:center;font-size:.79rem}
+footer p {margin:6px 0 0}
+dialog {width:min(420px,94%);color:var(--ink);padding:26px}
+dialog::backdrop {background:#0a2724a6}
+select {padding:12px 8px;border:1px solid #869b94;border-radius:8px;background:white;width:100%}
+label {display:block;margin:20px 0 7px}
+#warning {font-size:.9rem;margin-bottom:0}
+@media (max-width:540px) {
+  body {width:calc(100% - 20px)}
+  header {margin:10px auto; padding:0 4px;font-size:.8rem}
+  #back {font-size:1.08rem;gap:4px}
+  #choose {padding:7px 10px;gap:6px}
+  section {padding:17px 5% 22px}
+  h1 {font-size:8.25vw;padding:4% 0 6% 6%}
+  #topic {margin:18px 0 6px}
+  #clue {margin-bottom:18px}
+  #options button {padding:10px;gap:10px;font-size:.95rem}
+  .mark {font-size:.76rem}
+  .line {font-size:.84rem}
+  #feedback:not(:empty),.primary {margin-top:13px}
+}
+</style>
+</head>
+<body>
+  <header>
+    <span id="back">Blarrmasjin</span>
+    <button id="choose" aria-haspopup="dialog">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+        <path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/>
+      </svg>Välj omgång
+    </button>
+  </header>
+  <main>
+    <div class="coast">
+      <h1>Gutamålet<br><em>utmanar</em></h1>
+      <svg viewBox="0 0 800 200" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
+        <defs>
+          <linearGradient id="sky" x2="0" y2="1">
+            <stop stop-color="#b6dadd"/><stop offset=".76" stop-color="#ffedc8"/>
+          </linearGradient>
+          <pattern id="ripples" width="94" height="23" patternUnits="userSpaceOnUse">
+            <path d="M0 3h16m5 0h6M50 12h26M20 20h18" stroke="#fcf6d8" stroke-width="2" opacity=".58"/>
+          </pattern>
+          <g id="gull" fill="none" stroke="#143e37" stroke-linecap="round" stroke-width="2.6">
+            <path d="M-14 -5Q-4 -5 0 2Q5 -6 15 -6"/>
+          </g>
+          <g id="pine" fill="#204b43">
+            <path d="M-2 0L-1 -28H2L3 0ZM-16 -23L-6 -33H-11L-3 -39H-7L0 -49L8 -40L5 -39L12 -34L7 -33L16 -26L8 -26L13 -20L2 -21L-9 -19L-6 -23Z"/>
+          </g>
+        </defs>
+        <path fill="url(#sky)" d="M0 0H800V200H0Z"/>
+        <circle cx="525" cy="95" r="48" fill="#f3ac4f"/>
+        <path fill="#fff9df" opacity=".85" d="M344 86h60q19 -9 36 -4q23 -20 56 1l41 3zM588 49h153l-52 -4q-12 -8 -29 -4q-15 -12 -32 2zM468 111h120l-27 -3q-12 -8 -31 0z"/>
+        <use href="#gull" transform="translate(420 43) rotate(-12)"/>
+        <use href="#gull" transform="translate(457 59) rotate(10) scale(.66)"/>
+        <use href="#gull" transform="translate(388 66) scale(.55)"/>
+        <path fill="#799996" d="M0 119L289 133L355 129L396 134L412 139H0Z"/>
+        <path fill="#558d8d" d="M0 138H800V200H0Z"/>
+        <path fill="#efcb86" d="M496 139h58l-9 5l15 3l-35 3l24 2l-12 5h-35l6 -5l-20 -3l22 -3z"/>
+        <path fill="#286563" d="M0 149q113 -6 260 11t269 7l130 -4v37H0Z"/>
+        <path fill="url(#ripples)" d="M0 140H800V200H0Z"/>
+        <path fill="#fff9df" d="M377 164l93 2l-57 2zM150 177l160 -1l-61 3zM534 174l63 -1l-18 4z"/>
+        <use href="#pine" transform="translate(780 126) scale(1.3)"/>
+        <use href="#pine" transform="translate(747 136) scale(1.2)"/>
+        <use href="#pine" transform="translate(720 140) scale(.76)"/>
+        <path fill="#fff8d9" d="M636 58h25l9 80h-45z"/>
+        <path fill="#bb563b" d="M634 71h29l3 25h-35z"/>
+        <path fill="#193f3c" opacity=".23" d="M652 58h9l9 80h-21z"/>
+        <path fill="#153d39" d="M631 53h35v6h-35zM637 38h23v16h-23zM633 38l15 -11l16 11zM647 21h2v10h-2zM644 110h7v10h-7zM645 80h5v8h-5z"/>
+        <path fill="#ffc365" d="M640 41h7v10h-7zM650 41h7v10h-7z"/>
+        <path stroke="#153d39" fill="none" stroke-width="1.7" d="M631 54V45H666V54M634 45v9m29 -9v9"/>
+        <path fill="#ffefc9" d="M671 116l16 -12l18 13v22h-34z"/>
+        <path fill="#b35437" d="M666 117l21 -16h25l15 16h-25l-15 -11l-15 11z"/>
+        <path fill="#8b8873" d="M703 117h20v25h-20z"/>
+        <path fill="#153d39" d="M683 121h8v14h-8zM710 121h5v7h-5z"/>
+        <path fill="#45604f" d="M536 157l21 -13l47 -10l14 -6l60 4l57 -10l25 -8l40 4v82H604Z"/>
+        <path fill="#d2af79" d="M525 165l34 -18l36 -3l8 -6l35 -1l62 10l23 19l-59 30z"/>
+        <path fill="#937453" d="M548 154l70 -8l-35 8l33 4l-49 1zM631 139l-2 12l18 1l-22 4z"/>
+        <path fill="#133f39" d="M358 200l39 -8l59 1l26 -7l34 -3l28 -10l85 -9l74 -18l32 2l32 -18l33 -1v71z"/>
+        <path fill="#326258" d="M0 179l74 -15l39 10l59 8l27 10l68 8H0Z"/>
+      </svg>
+    </div>
+    <noscript>Slå på JavaScript i webbläsaren för att göra testet.</noscript>
+    <section id="play" hidden>
+      <div class="line"><strong id="number"></strong><span id="score"></span></div>
+      <progress id="progress" aria-label="Besvarade frågor"></progress>
+      <div class="center">
+        <p id="topic"></p>
+        <h2 tabindex="-1" id="question"><span id="prompt"></span> <span id="clue"></span></h2>
+      </div>
+      <div id="options"></div>
+      <div id="feedback" role="status"></div>
+      <button id="next" class="primary" hidden></button>
+    </section>
+    <section id="results" class="center" hidden>
+      <h2 id="total" tabindex="-1"></h2>
+      <p id="percent"></p>
+      <div class="rating">
+        <strong id="level"></strong>
+        <p id="comment"></p>
+      </div>
+      <button id="retry" class="primary">Öva på missade frågor</button>
+      <button id="again">Gör om testet</button>
+      <details>
+        <summary>Se alla svar</summary>
+        <ol id="review"></ol>
+      </details>
+    </section>
+  </main>
+  <footer>
+    <a href="https://gutamal.org/gutamalsservice/gutamalsspel/gutamalet-utmanar/" target="_blank" rel="noopener noreferrer">Gutamålsgillets frågor och facit ↗</a>
+    <p>Bearbetning för Blarrmasjin. Här finns även nyord och skämtord.</p>
+  </footer>
+  <dialog aria-labelledby="title">
+    <form method="dialog">
+      <h2 id="title">Välj omgång</h2>
+      <label for="round">Vilka frågor vill du ha?</label>
+      <select id="round"></select>
+      <p id="warning">Om du börjar om försvinner dina svar från den här omgången.</p>
+      <button class="primary" value="start">Starta omgång</button>
+      <button value="cancel">Avbryt</button>
+    </form>
+  </dialog>
+<script>
+// Numren följer Gutamålsgillets facit. Varje rad innehåller
+// ledtråd, rätt svar, två andra alternativ och ev. verkuppgift.
+// https://gutamal.org/gutamalsservice/gutamalsspel/gutamalet-utmanar/
+const topics = [
+  {
+    name: "Ord på gutamål",
+    prompt: "Vad betyder ordet?",
+    rows: [
+      ["Sårk", "Pojke", "Sork", "Skjorta"],
+      ["Astäuen", "Grannen", "Farstun", "Gården"],
+      ["Rind", "Murgröna", "Bark", "Grädde"],
+      ["Ladingg", "Vår", "Skymning", "Höst"],
+      ["Kaitlabb", "Vänsterhänt", "Klumpig", "Högerhänt"],
+      ["Löigdalar", "Smilgropar", "Sanddyner", "Ängar"],
+      ["Snaikstar", "Gnistor", "Snöflingor", "Stjärnor"],
+      ["Piggar", "Päron", "Äpplen", "Plommon"],
+      ["Mave", "Mås", "Kråka", "Svala"],
+      ["Snysk", "Fnöske", "Tobak", "Sågspån"],
+      ["Velingg", "Bergand", "Sångsvan", "Grågås"],
+      ["Gaimald", "Blåsig plats", "Gammal gård", "Skyddad vik"],
+      ["Äsle", "Hasa på ändan", "Springa fort", "Släpa på något"],
+      ["Uke", "Grisbröst", "Kalvlever", "Lammlägg"],
+      ["Nydungge", "Liten snickarklubba", "Nysått fält", "Ungskog"],
+      ["Kroksnod", "Omväg", "Fiskelina", "Dörrhake"],
+      ["Sjaudhånn", "Gnällspik", "Sjusovare", "Pratmakare"],
+      ["Aik", "Ek", "Al", "Ask"],
+      ["Rist", "Markgaller", "Stenmur", "Trägrind"],
+      ["Flainbådd", "Flintskalle", "Skrattgrop", "Leende"]
+    ]
+  },
+  {
+    name: "Från svenska till gutamål",
+    prompt: "Hur säger man det på gutamål?",
+    rows: [
+      ["Klia", "Hate", "Sveide", "Räke"],
+      ["Lönnfet", "Infait", "Greisu", "Tjåkknäbb"],
+      ["Vrida", "Breide", "Tveide", "Kneide"],
+      ["Tjärved", "Faitvid", "Kulkul", "Kölnu"],
+      ["Flitig", "Eiktu", "Pillru", "Flatu"],
+      ["Rektoskopi", "Rövkeik", "Rumpdrag", "Langghalu"],
+      ["Cornflakes", "Krasmajs", "Flainkake", "Fleisflakku"],
+      ["Gåsört", "Fodarlaide", "Ljaugas", "Rikkabålt"],
+      ["Tömmar", "Esar", "Fesar", "Tesar"]
+    ]
+  },
+  {
+    name: "På gården",
+    prompt: "Vad är det här på gården?",
+    rows: [
+      ["Förfleisi", "Tvärstenen över öppna spisen", "Tröskeln till köket", "Golvet i farstun"],
+      ["Förläggarskaidi", "Soppsleven", "Smörkniven", "Stekspaden"],
+      ["Pikktruge", "Ett tråg för att hacka kött i", "Ett fodertråg för hönsen", "Ett fat för bakning"],
+      ["Bunni", "Träbaljan", "Säcken", "Tvättlinan"],
+      ["Skauti", "Vindskivorna", "Takpannorna", "Hängrännorna"],
+      ["Klambarhule", "Ett förråd för smått och gott", "En grop för potatis", "En lucka till vinden"],
+      ["Gräupakken", "En vedstock i eldstaden", "En trave bräder", "En hög med hö"],
+      ["Kärstigen", "Diskstället", "Trädgårdsgången", "Kryddlandet"],
+      ["Häusryfte", "Takåsen", "Skorstenen", "Husgrunden"],
+      ["Leilgardsluku", "Trädgårdsgrinden", "Källarluckan", "Fönsterluckan"],
+      ["Döinu", "Bolstret", "Kuddfodralet", "Lakanet"]
+    ]
+  },
+  {
+    name: "Gutavisor",
+    prompt: "Vilken visa passar till ledtråden?",
+    rows: [
+      ["En gammal sten med en spricka", "Summan kummar", "Hallvi vävar", "Vardesveisu"],
+      ["Visan där ordet ”åirsnapar” finns med", "Massgaistn", "Gamle Mörti", "Ladingen"],
+      ["Hus och lamm i samma textrad", "Gamle Valu", "Leitn lagar greis", "Ändlaus veisu"],
+      ["Lyckan som vänder", "Gräv ner", "Lagergrens vals", "Haile gardn har ja säupe upp"],
+      ["Något som redan gjorts en gång", "Um de skudde kumme freiare", "Böifärdi", "Soli gynnar hälle"],
+      ["En grå häst som sadlas", "Gotländsk brudmarsch", "En gammel grastain", "En leitn sårk"],
+      ["Någon som styr och ställer", "Soli gynnar hälle", "Sagveisu", "Kas ei baken"],
+      ["En kratta i jorden", "Marlickens Vendla", "Faffens pärontrei", "Ei lundn slaktes hästn"],
+      ["Ovisshet om vart man ska ta vägen", "Vardesveisu", "Massgaistn", "Aje die dittan"],
+      ["En lek med fingrarna", "Vaim singgar", "Käutaveisu", "Majjen den langge"]
+    ]
+  },
+  {
+    name: "Teknik och nyord",
+    prompt: "Vilket ord har gillet valt i sitt facit?",
+    rows: [
+      ["Internet", "Världsgane", "Dvärgnät", "Stikksaum"],
+      ["Webbplats", "Gangard", "Hynshäus", "Länningg"],
+      ["Mejl", "Sladdpåst", "Skärmnöit", "Påstpåst"],
+      ["Mobiltelefon", "Lummläur", "Sladare", "Rumpdrag"],
+      ["Sms", "Årdflaug", "Fäugltramp", "Buldar"],
+      ["Ladda ner", "Bain av", "Kas ei baken", "Söisle"],
+      ["@", "Rump-a", "Kroksnod", "Pirrvitt"],
+      ["Smartphone", "Slundläur", "Klokpinnå", "Tåvlingg"],
+      ["Webbmaster", "Ganraidare", "Snåipikk", "Kärvaskasku"],
+      ["Skanner", "Avkeikare", "Rimedjar", "Ripbård"]
+    ]
+  },
+  {
+    name: "Från scenen 2015",
+    prompt: "",
+    rows: [
+      ["Var hör vaglar hemma?", "I hönshuset", "I ladugården", "I stallet"],
+      ["Vad betyder snevat?", "Knappt", "Rikligt", "Snett"],
+      ["Vad behöver du för att löides?", "Öronen", "Ögonen", "Händerna"],
+      ["Vad känner den som har trasot?", "Hemlängtan", "Hunger", "Trötthet"],
+      ["Vad åt man när man åt aldor i kristider?", "Ekollon", "Enbär", "Hasselnötter"],
+      ["Vad gör en ko som tåistar?", "Idisslar", "Råmar", "Dricker"],
+      ["Vad betyder ärnar si?", "Tänker sig", "Skyndar sig", "Ångrar sig"],
+      ["Vilket ord motsvarar nåksns?", "Någonsin", "Sällan", "Strax"],
+      ["Vad betyder låime?", "Lämna", "Gömma", "Hämta"],
+      ["Vad ägnar man sig åt när man gumbrar?", "Fiske", "Jakt", "Slåtter"]
+    ]
+  },
+  {
+    name: "Författare",
+    prompt: "Vem skrev texten?",
+    rows: [
+      ["En kall natt i regnet, på vandring genom grindar", "Allan Nilsson", "Berra Alvengren", "Risto Leino", "Hul pa sukken"],
+      ["Brevskrivaren tar äntligen itu med att skriva efter en lång väntan", "Jakob Karlsson", "Las Jakobsson", "David Ahlqvist", "Första brevet till Lektorn"],
+      ["En tro som får högmodet på knä och torra träd att grönska", "Gustaf Larsson", "Theodor Erlandsson", "Åke Kihlén", "Tro"],
+      ["En ordlek om att både äta och få socker", "Bo Persson", "Arne Ohlsson", "Kjell Tomsson", "Haimgärd tankar"],
+      ["Berättaren kan både spika och tapetsera, bara tapeten saknar mönsterpassning", "Roland Olsson", "Yvonne Winarve", "Allan Nilsson", "Fäi-Jakåpräise 2015"],
+      ["En tillbakablick på hur Gutamålsgillet kom till", "Anna Kajsa Hallgard", "Arvid Berggren", "Arthur Nilsson", "Gulläpplar"],
+      ["En bonde kliver av traktorn för att göra ren plogen", "Anna Kajsa Hallgard", "Sune Österdahl", "Alva Möllerström", "Dag um haustn"],
+      ["Bofrid och berättaren njuter av vädret vid stranden och ser ut över havet", "David Ahlqvist", "Herbert Gustavson", "Per Arvid Säve", "Fran gard u gaimald"],
+      ["En kyrktupp ser sju socknar och fryser när sommaren är över", "Risto Leino", "Dan Svensson", "Thomas Dahlgren", "Körktuppen"],
+      ["Människor samlas kring gutamålet som en gemensam skatt", "Henry Lindkvist", "Bosse Carlgren", "Roland Olsson", "Oe måle"]
+    ]
+  },
+  {
+    name: "Gömda saker",
+    prompt: "Vilken sak har vi gömt?",
+    rows: [
+      ["Seil", "Sil", "Skål", "Slev"],
+      ["Rukk", "Spinnrock", "Gungstol", "Vävstol"],
+      ["Pikktrug", "Köttråg", "Brödkorg", "Mjölkkruka"],
+      ["Mussepuss", "Tygväska", "Skinnmössa", "Yllestrumpa"],
+      ["Stöivar", "Mynt", "Knapp", "Nyckel"],
+      ["Kledknäppe", "Klädnypa", "Skospänne", "Brosch"],
+      ["Vimpe", "Hängmatta", "Gunga", "Vimpel"],
+      ["Flåignät", "Fiskeredskap", "Myggnät", "Spindelnät"],
+      ["Stainmakk", "Fossil", "Brynsten", "Gravsten"],
+      ["Flaug", "Vindflöjel", "Fjärilshåv", "Drake"]
+    ]
+  }
+];
+</script>
+<script>
+(() => {
+  "use strict";
+  const get = id => document.getElementById(id);
+  const dialog = document.querySelector("dialog");
+  const round = get("round");
+  const all = topics.flatMap(topic => topic.rows.map(([clue, answer, b, c, work]) =>
+    ({ topic, clue, answer, choices: [answer, b, c], work })));
+  let questions, responses, score, mode;
+
+  function shuffle(items) {
+    const copy = items.slice();
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  }
+
+  function start(value, missed, initial = false) {
+    mode = value;
+    if (mode === "missed") questions = missed;
+    else if (mode === "short") questions = shuffle(all).slice(0, 10);
+    else if (mode === "all") questions = all;
+    else questions = all.filter(q => q.topic === topics[Number(mode)]);
+
+    responses = [];
+    score = 0;
+    get("results").hidden = true;
+    get("play").hidden = false;
+    get("progress").max = questions.length;
+    showQuestion(initial);
+  }
+
+  function showQuestion(initial = false) {
+    const question = questions[responses.length];
+    get("number").textContent = `Fråga ${responses.length + 1} av ${questions.length}`;
+    get("score").textContent = `${score} rätt`;
+    get("progress").value = responses.length;
+    get("topic").textContent = question.topic.name;
+    get("prompt").textContent = question.topic.prompt;
+    get("clue").textContent = question.clue;
+    get("clue").classList.toggle("long", question.clue.length > 16);
+    get("feedback").replaceChildren();
+    get("next").hidden = true;
+    const buttons = shuffle(question.choices).map((choice, index) => {
+      const button = document.createElement("button");
+      const letter = document.createElement("span");
+      letter.className = "letter";
+      letter.textContent = "ABC"[index];
+      letter.setAttribute("aria-hidden", "true");
+      button.value = choice;
+      button.append(letter, choice);
+      button.addEventListener("click", () => answer(question, choice, buttons));
+      return button;
+    });
+    get("options").replaceChildren(...buttons);
+    if (!initial) {
+      get("question").focus({preventScroll:true});
+      get("number").scrollIntoView({block:"nearest"});
+    }
+  }
+
+  function answer(question, choice, buttons) {
+    if (questions[responses.length] !== question) return;
+    const correct = choice === question.answer;
+    responses.push({question, choice, correct});
+    if (correct) score++;
+    get("score").textContent = `${score} rätt`;
+    get("progress").value = responses.length;
+    for (const button of buttons) {
+      button.disabled = true;
+      const label = button.value;
+      const right = label === question.answer;
+      if (!right && label !== choice) continue;
+      button.className = right ? "correct" : "wrong";
+      const mark = document.createElement("span");
+      mark.className = "mark";
+      mark.textContent = right ? "✓ Rätt" : "✕ Fel";
+      button.append(mark);
+    }
+    const verdict = document.createElement("strong");
+    verdict.textContent = correct ? "Rätt!" : "Fel.";
+    if (!correct) verdict.className = "miss";
+    const explanation = correct ? "" : " Rätt svar är " + question.answer + ".";
+    const work = question.work ? " Ur " + question.work + "." : "";
+    get("feedback").replaceChildren(verdict, explanation, work);
+    const next = get("next");
+    next.textContent = responses.length === questions.length ? "Visa resultat →" : "Nästa fråga →";
+    next.hidden = false;
+    next.focus({preventScroll:true});
+    next.scrollIntoView({block:"nearest"});
+  }
+
+  // Gränserna gäller 90 frågor. Jämför andelar utan att avrunda procenten.
+  const grades = [
+    [0, "Du har en del kvar att lära."],
+    [15, "Jodå, lite kan du!"],
+    [30, "Du är gotlänning men behöver läsa några fler böcker."],
+    [50, "Du har visst redan läst de där böckerna!"],
+    [70, "Är det du som har skrivit ordlistan?"]
+  ];
+
+  function finish() {
+    get("play").hidden = true;
+    get("results").hidden = false;
+    get("total").textContent = `${score} av ${questions.length} rätt`;
+    const percent = Math.round(score / questions.length * 100);
+    get("percent").textContent = score === questions.length ? "100 % · Alla rätt!" : `Du fick ${percent} % rätt.`;
+    const level = grades.filter(([min]) => score * 90 >= min * questions.length).length;
+    get("level").textContent = `Betyg ${level} av ${grades.length}`;
+    get("comment").textContent = grades[level - 1][1];
+    get("retry").hidden = score === questions.length;
+    get("retry").textContent = `Öva på ${questions.length - score} missade frågor`;
+    if (questions.length - score === 1) get("retry").textContent = "Öva på frågan du missade";
+    get("again").classList.toggle("primary", get("retry").hidden);
+    get("again").textContent = mode === "short" ? "Slumpa tio frågor igen" : "Gör om testet";
+    document.querySelector("details").open = false;
+    get("review").replaceChildren(...responses.map(({question, choice, correct}) => {
+      const item = document.createElement("li");
+      const verdict = document.createElement("strong");
+      verdict.textContent = correct ? "Rätt" : "Fel";
+      if (!correct) verdict.className = "miss";
+      const answer = document.createElement("span");
+      answer.textContent = "Rätt svar: " + question.answer + (question.work ? " · " + question.work : "");
+      item.append(verdict, " · ", question.clue, answer);
+      if (!correct) item.append("Ditt svar: ", choice);
+      return item;
+    }));
+    get("total").focus({preventScroll:true});
+    window.scrollTo(0, 0);
+  }
+
+  round.add(new Option(`Alla ${all.length} frågor`, "all"));
+  round.add(new Option("10 blandade frågor", "short"));
+  const group = document.createElement("optgroup");
+  group.label = "Ett ämne";
+  topics.forEach(({name, rows}, i) => group.append(new Option(`${name} (${rows.length})`, i)));
+  round.append(group);
+  get("choose").onclick = () => {
+    round.value = mode === "missed" ? "all" : mode;
+    get("warning").hidden = !responses.length || get("play").hidden;
+    dialog.returnValue = "";
+    dialog.showModal();
+  };
+  dialog.onclose = () => { if (dialog.returnValue === "start") start(round.value); };
+  get("next").onclick = () => responses.length === questions.length ? finish() : showQuestion();
+  get("retry").onclick = () => start("missed", responses.filter(r => !r.correct).map(r => r.question));
+  get("again").onclick = () => start(mode, questions);
+  start("all", null, true);
+})();
+</script>
+</body>
+</html>
